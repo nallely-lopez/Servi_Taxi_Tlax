@@ -20,6 +20,7 @@ class _RegistroScreenState extends State<RegistroScreen> {
   final _correo = TextEditingController();
   final _clave = TextEditingController();
   bool _esConductor = false;
+  bool _cargando = false; // true mientras se espera la respuesta de la API
 
   @override
   void dispose() {
@@ -30,25 +31,29 @@ class _RegistroScreenState extends State<RegistroScreen> {
     super.dispose();
   }
 
-  void _crearCuenta() {
+  Future<void> _crearCuenta() async {
     if (!_formulario.currentState!.validate()) return;
-    final repo = SesionRepository.instancia;
 
-    if (repo.existeUsuario(_usuario.text)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Ese usuario ya existe. Elige otro.')),
+    setState(() => _cargando = true);
+    try {
+      // POST /auth/registro. La API revisa si el usuario o el correo ya existen.
+      final nuevo = await SesionRepository.instancia.registrar(
+        nombreCompleto: _nombre.text,
+        usuario: _usuario.text,
+        correo: _correo.text,
+        clave: _clave.text,
+        esConductor: _esConductor,
       );
-      return;
+      if (!mounted) return;
+      abrirInicioSegunRol(context, nuevo);
+    } on ApiException catch (e) {
+      // 409 (usuario o correo repetido), 400 o sin conexión.
+      if (!mounted) return;
+      setState(() => _cargando = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.mensaje)),
+      );
     }
-
-    final nuevo = repo.registrar(
-      nombreCompleto: _nombre.text,
-      usuario: _usuario.text,
-      correo: _correo.text,
-      clave: _clave.text,
-      esConductor: _esConductor,
-    );
-    abrirInicioSegunRol(context, nuevo);
   }
 
   @override
@@ -165,11 +170,14 @@ class _RegistroScreenState extends State<RegistroScreen> {
               ),
             ),
             const SizedBox(height: 28),
-            BotonPrincipal(texto: 'Crear cuenta', onPressed: _crearCuenta),
+            BotonPrincipal(
+              texto: 'Crear cuenta',
+              onPressed: _crearCuenta,
+              cargando: _cargando,
+            ),
             const SizedBox(height: 12),
             Text(
-              'Tu cuenta se guarda solo mientras la app está abierta. '
-              'Se guardará en la base de datos cuando conectemos la API.',
+              'Tu cuenta se guarda en la base de datos de ServiTlax.',
               textAlign: TextAlign.center,
               style: tema.textTheme.bodySmall?.copyWith(
                 color: colores.onSurfaceVariant,

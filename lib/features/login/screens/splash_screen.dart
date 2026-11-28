@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import '../../../core/core.dart';
 import '../../servicios/servicios.dart';
 import '../../viajes/viajes.dart';
-import '../repositories/sesion_repository.dart';
 import '../widgets/logo_servitlax_widget.dart';
 
 /// Pantalla de bienvenida: muestra el logo y una barra de carga mientras
-/// se cargan los datos (usuarios, servicios, lugares y viajes). Luego va al Login.
+/// se cargan los datos (servicios, lugares y viajes). Luego va al Login.
+/// Los usuarios ya no se cargan aquí: el Login los consulta a la API.
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -32,9 +32,8 @@ class _SplashScreenState extends State<SplashScreen>
   Future<void> _iniciar() async {
     // Las dos cosas pasan al mismo tiempo: la animación y la carga de datos.
     // Future.wait espera a que terminen ambas.
-    await Future.wait([
+    await Future.wait(<Future<void>>[
       _barra.forward(),
-      SesionRepository.instancia.cargar(),
       ServiciosRepository.instancia.obtenerServicios(),
       LugaresRepository.instancia.cargar(),
       ViajesRepository.instancia.cargar(),

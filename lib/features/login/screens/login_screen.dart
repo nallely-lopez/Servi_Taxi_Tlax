@@ -23,6 +23,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _usuario = TextEditingController();
   final _clave = TextEditingController();
   bool _mostrarRecuperar = false; // Muestra el aviso de recuperar contraseña
+  bool _cargando = false; // true mientras se espera la respuesta de la API
 
   @override
   void dispose() {
@@ -31,21 +32,28 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _iniciarSesion() {
+  Future<void> _iniciarSesion() async {
     // validate() ejecuta el `validar` de cada CampoTexto; si alguno falla, se detiene.
     if (!_formulario.currentState!.validate()) return;
 
-    final usuario = SesionRepository.instancia.iniciarSesion(
-      _usuario.text,
-      _clave.text,
-    );
-    if (usuario == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Usuario o contraseña incorrectos.')),
+    setState(() => _cargando = true); // El botón muestra el círculo de carga
+    try {
+      // await: espera la respuesta de la API (POST /auth/login).
+      final usuario = await SesionRepository.instancia.iniciarSesion(
+        _usuario.text,
+        _clave.text,
       );
-      return;
+      // mounted = la pantalla sigue abierta. Siempre revisarlo después de un await.
+      if (!mounted) return;
+      abrirInicioSegunRol(context, usuario);
+    } on ApiException catch (e) {
+      // 401 (no coincide) o sin conexión: se muestra el mensaje de la API.
+      if (!mounted) return;
+      setState(() => _cargando = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.mensaje)),
+      );
     }
-    abrirInicioSegunRol(context, usuario);
   }
 
   @override
@@ -146,6 +154,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   BotonPrincipal(
                     texto: 'Iniciar sesión',
                     onPressed: _iniciarSesion,
+                    cargando: _cargando,
                   ),
                   const SizedBox(height: 40),
                   Row(
