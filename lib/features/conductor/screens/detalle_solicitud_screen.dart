@@ -14,20 +14,22 @@ class DetalleSolicitudScreen extends StatelessWidget {
 
   const DetalleSolicitudScreen({super.key, required this.viajeId});
 
-  void _aceptar(BuildContext context, Viaje viaje) {
+  Future<void> _aceptar(BuildContext context, Viaje viaje) async {
     final conductor = SesionRepository.instancia.usuarioActual.value;
     if (conductor == null) return;
     try {
-      ViajesRepository.instancia.aceptar(viaje.id, conductor);
+      await ViajesRepository.instancia.aceptar(viaje.id, conductor);
+      if (!context.mounted) return;
       ShellConductor.pestana.value = 1; // Mostrar "Mis viajes" al regresar
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Aceptaste el viaje ${viaje.folio}.')),
       );
       Navigator.pop(context);
-    } on StateError catch (e) {
-      // Otro conductor lo tomó primero o ya no está pendiente.
+    } on ApiException catch (e) {
+      // Otro conductor lo tomó primero, ya no está pendiente o no hay conexión.
+      if (!context.mounted) return;
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(e.message)));
+          .showSnackBar(SnackBar(content: Text(e.mensaje)));
     }
   }
 

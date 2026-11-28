@@ -9,7 +9,8 @@ import '../services/viajes_service.dart';
 /// Lo que usan las pantallas para crear viajes y cambiar su estado.
 /// Guarda los viajes en memoria dentro de un ValueNotifier: cuando un viaje
 /// cambia, todas las pantallas que lo escuchan se redibujan solas.
-/// Así el pasajero ve en "Mis viajes" que el conductor aceptó su viaje.
+/// Las acciones ahora van a la API (Future): si la API rechaza el cambio,
+/// lanzan una ApiException con el mensaje para mostrarlo en pantalla.
 class ViajesRepository {
   ViajesRepository._();
   static final ViajesRepository instancia = ViajesRepository._();
@@ -17,8 +18,15 @@ class ViajesRepository {
   final ViajesService _service = ViajesService();
   final ValueNotifier<List<Viaje>> viajes = ValueNotifier([]);
 
+  /// Carga los viajes solo la primera vez.
   Future<void> cargar() async {
     if (viajes.value.isNotEmpty) return;
+    await recargar();
+  }
+
+  /// Vuelve a pedir los viajes a la API (por ejemplo, para ver los que
+  /// crearon otros usuarios).
+  Future<void> recargar() async {
     final lista = await _service.obtenerViajes();
     lista.sort((a, b) => b.fecha.compareTo(a.fecha)); // Más recientes primero
     viajes.value = lista;
@@ -52,82 +60,48 @@ class ViajesRepository {
     return null;
   }
 
-  // ---------- Acciones ----------
+  // ---------- Acciones (van a la API) ----------
 
-  /// Convierte la cotización en un viaje pendiente.
-  Viaje crear(Cotizacion cotizacion, Usuario pasajero) {
-    final siguienteId = viajes.value.isEmpty
-        ? 1001
-        : viajes.value.map((v) => v.id).reduce((a, b) => a > b ? a : b) + 1;
-    final nuevo = Viaje(
-      id: siguienteId,
+  /// Convierte la cotización en un viaje pendiente. La API calcula el total.
+  Future<Viaje> crear(Cotizacion cotizacion, Usuario pasajero) async {
+    final nuevo = await _service.crear(
       pasajeroId: pasajero.id,
-      pasajeroNombre: pasajero.nombreCompleto,
-      conductorId: null,
-      conductorNombre: null,
       servicioId: cotizacion.servicio.id,
-      servicioNombre: cotizacion.servicio.nombre,
-      origen: cotizacion.origen.nombre,
-      destino: cotizacion.destino.nombre,
-      distanciaKm: cotizacion.ruta.distanciaKm,
-      minutos: cotizacion.ruta.minutos,
-      total: cotizacion.total,
-      estado: EstadoViaje.pendiente,
-      fecha: DateTime.now(),
+      origenId: cotizacion.origen.id,
+      destinoId: cotizacion.destino.id,
     );
     viajes.value = [nuevo, ...viajes.value];
     return nuevo;
   }
 
-  /// Solo un viaje pendiente se puede aceptar.
-  void aceptar(int viajeId, Usuario conductor) {
-    _cambiar(
-      viajeId,
-      desde: EstadoViaje.pendiente,
-      (v) => v.conEstado(
-        EstadoViaje.aceptado,
-        conductorId: conductor.id,
-        conductorNombre: conductor.nombreCompleto,
-      ),
-    );
+  /// Solo un viaje pendiente se puede aceptar (la API responde 409 si no).
+  Future<void> aceptar(int viajeId, Usuario conductor) async {
+    final actualizado = await _service.aceptar(viajeId, conductor.id);
+    _reemplazar(actualizado);
   }
 
   /// Cancelar regresa el viaje a pendiente y le quita el conductor,
   /// para que otro conductor pueda tomarlo.
-  void cancelar(int viajeId) {
-    _cambiar(
-      viajeId,
-      desde: EstadoViaje.aceptado,
-      (v) => v.conEstado(EstadoViaje.pendiente),
-    );
+  Future<void> cancelar(int viajeId) async {
+    final actualizado = await _service.cancelar(viajeId);
+    _reemplazar(actualizado);
   }
 
   /// Solo un viaje aceptado se puede finalizar.
-  void finalizar(int viajeId) {
-    _cambiar(
-      viajeId,
-      desde: EstadoViaje.aceptado,
-      (v) => v.conEstado(
-        EstadoViaje.completado,
-        conductorId: v.conductorId,
-        conductorNombre: v.conductorNombre,
-      ),
-    );
+  Future<void> finalizar(int viajeId) async {
+    final actualizado = await _service.finalizar(viajeId);
+    _reemplazar(actualizado);
   }
 
-  /// Reemplaza el viaje por su copia modificada, revisando el estado actual.
-  void _cambiar(
-    int viajeId,
-    Viaje Function(Viaje) cambio, {
-    required EstadoViaje desde,
-  }) {
+  /// Cambia el viaje de la lista por el que devolvió la API.
+  void _reemplazar(Viaje actualizado) {
     final lista = [...viajes.value];
-    final i = lista.indexWhere((v) => v.id == viajeId);
-    if (i == -1) throw StateError('El viaje $viajeId no existe.');
-    if (lista[i].estado != desde) {
-      throw StateError('El viaje ya no está ${desde.etiqueta.toLowerCase()}.');
+    final i = lista.indexWhere((v) => v.id == actualizado.id);
+    if (i == -1) {
+      lista.insert(0, actualizado);
+    } else {
+      lista[i] = actualizado;
     }
-    lista[i] = cambio(lista[i]);
     viajes.value = lista; // Asignar una lista nueva avisa a los que escuchan.
   }
 }

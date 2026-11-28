@@ -31,20 +31,34 @@ class ViajesAceptadosScreen extends StatelessWidget {
     final ok = await _confirmar(context, 'Cancelar viaje',
         'El viaje ${viaje.folio} regresará a pendiente para que otro conductor lo tome.');
     if (!ok || !context.mounted) return;
-    ViajesRepository.instancia.cancelar(viaje.id);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Cancelaste el viaje ${viaje.folio}.')),
-    );
+    try {
+      await ViajesRepository.instancia.cancelar(viaje.id);
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Cancelaste el viaje ${viaje.folio}.')),
+      );
+    } on ApiException catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.mensaje)));
+    }
   }
 
   Future<void> _finalizar(BuildContext context, Viaje viaje) async {
     final ok = await _confirmar(context, 'Finalizar viaje',
         '¿Ya llegaron al destino y recibiste ${Formatos.dinero(viaje.total)}?');
     if (!ok || !context.mounted) return;
-    ViajesRepository.instancia.finalizar(viaje.id);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Viaje ${viaje.folio} completado.')),
-    );
+    try {
+      await ViajesRepository.instancia.finalizar(viaje.id);
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Viaje ${viaje.folio} completado.')),
+      );
+    } on ApiException catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.mensaje)));
+    }
   }
 
   @override
