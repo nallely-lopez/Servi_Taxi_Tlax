@@ -23,7 +23,7 @@ Future<List<Map<String, Object?>>> consultarServicios(
     final datos = fila.assoc();
     porServicio
         .putIfAbsent(aEntero(datos['servicio_id']), () => <String>[])
-        .add(datos['texto'] ?? '');
+        .add(datos['texto'] as String? ?? '');
   }
 
   return [
