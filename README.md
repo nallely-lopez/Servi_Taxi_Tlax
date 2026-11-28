@@ -14,10 +14,11 @@ Los datos se guardan en **MySQL** y la app los obtiene de una **API REST propia 
 
 ### Estados de un viaje
 
-pendiente ──(conductor acepta)──▶ aceptado ──(conductor finaliza)──▶ completado
-▲ │
-└──────(conductor cancela)──────────┘
-
+```
+pendiente  ──(conductor acepta)──▶  aceptado  ──(conductor finaliza)──▶  completado
+    ▲                                   │
+    └──────(conductor cancela)──────────┘
+```
 
 Cotización: **total = tarifa base + km × precio por km**.
 
@@ -63,25 +64,26 @@ Versiones del equipo de desarrollo (Fedora 44).
 
 ## Estructura del repositorio
 
+```
 servi_taxi_tlax/
-├── lib/ App Flutter
-│ ├── main.dart
-│ ├── core/ constantes, tema, navegación, servicios y utilidades
-│ ├── features/
-│ │ ├── login/ Splash, Login y Registro
-│ │ ├── servicios/ Inicio y Detalle del servicio
-│ │ ├── viajes/ Recorrido, Cotización, Confirmación y Mis viajes
-│ │ ├── conductor/ Solicitudes, Detalle de la solicitud y Viajes aceptados
-│ │ └── perfil/ Perfil y apariencia (tema)
-│ └── shared/widgets/ widgets reutilizables (ServiAppBar, TarjetaViaje…)
-├── assets/ datos JSON de ejemplo y fuente Poppins
-├── api/ API REST con Dart Frog
-│ ├── routes/ un archivo por endpoint
-│ └── lib/ conexión a MySQL, consultas y DTO
-├── database/ scripts SQL (ejecutar en orden: 01 → 04)
-├── test/ pruebas de la app
-└── docs/ capturas y documentación
-
+├── lib/                         App Flutter
+│   ├── main.dart
+│   ├── core/                    constantes, tema, navegación, servicios y utilidades
+│   ├── features/
+│   │   ├── login/               Splash, Login y Registro
+│   │   ├── servicios/           Inicio y Detalle del servicio
+│   │   ├── viajes/              Recorrido, Cotización, Confirmación y Mis viajes
+│   │   ├── conductor/           Solicitudes, Detalle de la solicitud y Viajes aceptados
+│   │   └── perfil/              Perfil y apariencia (tema)
+│   └── shared/widgets/          widgets reutilizables (ServiAppBar, TarjetaViaje…)
+├── assets/                      datos JSON de ejemplo y fuente Poppins
+├── api/                         API REST con Dart Frog
+│   ├── routes/                  un archivo por endpoint
+│   └── lib/                     conexión a MySQL, consultas y DTO
+├── database/                    scripts SQL (ejecutar en orden: 01 → 04)
+├── test/                        pruebas de la app
+└── docs/                        capturas y documentación
+```
 
 Cada carpeta de `features/` se divide en `models/` (forma de los datos), `services/` (van por los datos), `repositories/` (lo que usan las pantallas), `screens/` y `widgets/`.
 
@@ -151,8 +153,9 @@ Todas las respuestas son JSON con llaves en camelCase. Los errores tienen la for
 
 ## Forma de trabajo (Git Flow)
 
-feature/… ──▶ develop ──▶ release ──▶ main
-
+```
+feature/…  ──▶  develop  ──▶  release  ──▶  main
+```
 
 - **main:** solo versiones entregadas, cada una con etiqueta (`v1.0-unidad3`, `v2.0-servitlax`).
 - **release:** preparación y pruebas de una entrega.
