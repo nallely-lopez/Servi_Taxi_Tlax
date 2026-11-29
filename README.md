@@ -57,7 +57,7 @@ Capturas del prototipo. Todas las pantallas están en [`docs/diseno/`](docs/dise
 | Conexión a MySQL | `mysql_dart` · `dotenv` | ^4.0.1 · ^4.2.0 |
 | Base de datos | MySQL | 8.4.10 |
 | Emulador | Android SDK · Pixel 4 XL (Android 34) | SDK 36.0.0 |
-| Prototipo | Lovable | — |
+| Prototipo | Lovable | [Demo](https://pixel-perfect-replay-94229.lovable.app/viajes) |
 | Control de versiones | Git y GitHub | Git 2.55.0 |
 
 Versiones del equipo de desarrollo (Fedora 44).
