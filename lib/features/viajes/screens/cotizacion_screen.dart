@@ -8,25 +8,43 @@ import '../repositories/viajes_repository.dart';
 import '../widgets/desglose_costo_widget.dart';
 
 /// Resumen del precio antes de confirmar. "Confirmar viaje" crea el viaje pendiente.
-class CotizacionScreen extends StatelessWidget {
+class CotizacionScreen extends StatefulWidget {
   final Cotizacion cotizacion;
 
   const CotizacionScreen({super.key, required this.cotizacion});
 
-  void _confirmar(BuildContext context) {
+  @override
+  State<CotizacionScreen> createState() => _CotizacionScreenState();
+}
+
+class _CotizacionScreenState extends State<CotizacionScreen> {
+  bool _enviando = false; // true mientras la API crea el viaje
+
+  Future<void> _confirmar() async {
     final pasajero = SesionRepository.instancia.usuarioActual.value;
     if (pasajero == null) return; // No debería pasar: siempre hay sesión aquí.
-    final viaje = ViajesRepository.instancia.crear(cotizacion, pasajero);
-    // pushReplacementNamed: Confirmación reemplaza a Cotización en la pila,
-    // así "atrás" desde Confirmación no regresa a cotizar el mismo viaje.
-    Navigator.pushReplacementNamed(context, Rutas.confirmacion, arguments: viaje);
+    setState(() => _enviando = true);
+    try {
+      final viaje =
+          await ViajesRepository.instancia.crear(widget.cotizacion, pasajero);
+      if (!mounted) return;
+      // pushReplacementNamed: Confirmación reemplaza a Cotización en la pila,
+      // así "atrás" desde Confirmación no regresa a cotizar el mismo viaje.
+      Navigator.pushReplacementNamed(context, Rutas.confirmacion,
+          arguments: viaje);
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() => _enviando = false);
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.mensaje)));
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
     final colores = tema.colorScheme;
-    final servicio = cotizacion.servicio;
+    final servicio = widget.cotizacion.servicio;
 
     Widget chip(IconData icono, String texto) => Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -65,8 +83,8 @@ class CotizacionScreen extends StatelessWidget {
                         runSpacing: 6,
                         children: [
                           chip(Icons.people_outline_rounded, '${servicio.capacidad}'),
-                          chip(Icons.straighten_rounded, Formatos.km(cotizacion.ruta.distanciaKm)),
-                          chip(Icons.schedule_rounded, Formatos.minutos(cotizacion.ruta.minutos)),
+                          chip(Icons.straighten_rounded, Formatos.km(widget.cotizacion.ruta.distanciaKm)),
+                          chip(Icons.schedule_rounded, Formatos.minutos(widget.cotizacion.ruta.minutos)),
                         ],
                       ),
                     ],
@@ -80,14 +98,14 @@ class CotizacionScreen extends StatelessWidget {
           const SizedBox(height: 10),
           Tarjeta(
             child: RutaOrigenDestino(
-              origen: cotizacion.origen.nombre,
-              destino: cotizacion.destino.nombre,
+              origen: widget.cotizacion.origen.nombre,
+              destino: widget.cotizacion.destino.nombre,
             ),
           ),
           const SizedBox(height: 22),
           Text('Desglose del costo', style: tema.textTheme.titleMedium),
           const SizedBox(height: 10),
-          DesgloseCosto(cotizacion: cotizacion),
+          DesgloseCosto(cotizacion: widget.cotizacion),
         ],
       ),
       bottomNavigationBar: SafeArea(
@@ -96,12 +114,16 @@ class CotizacionScreen extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              BotonPrincipal(texto: 'Confirmar viaje', onPressed: () => _confirmar(context)),
+              BotonPrincipal(
+                texto: 'Confirmar viaje',
+                cargando: _enviando,
+                onPressed: _confirmar,
+              ),
               const SizedBox(height: 10),
               BotonPrincipal(
                 texto: 'Cambiar recorrido',
                 tipo: TipoBoton.secundario,
-                onPressed: () => Navigator.pop(context),
+                onPressed: _enviando ? null : () => Navigator.pop(context),
               ),
             ],
           ),
