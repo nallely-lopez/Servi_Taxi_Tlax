@@ -5,23 +5,12 @@ Proyecto de la asignatura **Desarrollo de Aplicaciones Móviles** – TecNM Camp
 
 ## Descripción
 
-**ServiTlax** es una aplicación móvil para Android, hecha con Flutter, que permite a habitantes y visitantes de Tlaxiaco cotizar y solicitar transporte local de forma rápida y con un precio claro antes de viajar. El pasajero se registra, inicia sesión, revisa el catálogo de servicios, elige el origen y el destino, recibe una cotización y confirma su viaje; después puede consultarlo en su historial. Al registrarse, el usuario también puede elegir ser **conductor**: en ese caso ve las solicitudes de viaje, puede aceptarlas, cancelarlas o finalizarlas. Los datos se guardan en una base de datos MySQL y la app los obtiene a través de una API REST propia hecha con Dart Frog.
+**ServiTlax** es una aplicación para Android hecha con Flutter que permite cotizar y solicitar transporte local (mototaxi, moto rápido y taxi) con un precio claro antes de viajar. Tiene dos roles:
 
-## Funcionalidades
+- **Pasajero:** elige un servicio, el origen y el destino, recibe la cotización, confirma el viaje y lo sigue en *Mis viajes*.
+- **Conductor:** ve las solicitudes pendientes, las acepta, y después cancela o finaliza los viajes aceptados.
 
-### Pasajero
-- Registro e inicio de sesión
-- Catálogo y detalle de servicios de transporte
-- Selección de recorrido (origen y destino)
-- Cotización del viaje y confirmación
-- Historial de viajes (Mis viajes)
-- Perfil
-
-### Conductor
-- Ver solicitudes de viaje pendientes
-- Aceptar un viaje
-- Cancelar un viaje aceptado (regresa a pendiente para otro conductor)
-- Finalizar un viaje (queda como completado)
+Los datos se guardan en **MySQL** y la app los obtiene de una **API REST propia hecha con Dart Frog**. Todo funciona de forma local (la API corre en la misma computadora que el emulador).
 
 ### Estados de un viaje
 
@@ -31,65 +20,153 @@ pendiente  ──(conductor acepta)──▶  aceptado  ──(conductor finaliz
     └──────(conductor cancela)──────────┘
 ```
 
+Cotización: **total = tarifa base + km × precio por km**.
+
+| Servicio | Capacidad | Tarifa base | Precio por km |
+| --- | --- | --- | --- |
+| Mototaxi | 3 | $10.00 | $5.00 |
+| Moto Rápido | 1 | $12.00 | $6.50 |
+| Taxi Rápido | 4 | $20.00 | $9.00 |
+
+## Capturas
+
+| Login | Inicio | Cotización | Mis viajes | Solicitudes (conductor) |
+| --- | --- | --- | --- | --- |
+| ![Login](docs/diseno/screen_login.png) | ![Inicio](docs/diseno/screen_inicio.png) | ![Cotización](docs/diseno/screen_cotizacion.png) | ![Mis viajes](docs/diseno/screen_mis_viajes.png) | ![Solicitudes](docs/diseno/screen_solicitudes.png) |
+
+Capturas del prototipo. Todas las pantallas están en [`docs/diseno/`](docs/diseno/).
+
 ## Estado del proyecto
 
 | Parte | Estado |
 | --- | --- |
-| Login, catálogo, detalle, recorrido, cotización y confirmación (con datos JSON locales) | Implementado (Unidad 3) |
-| Diseño en Figma | En proceso |
-| Base de datos MySQL | Pendiente |
-| API REST con Dart Frog | Pendiente |
-| Registro, Splash, Mis viajes, Perfil y pantallas del conductor | Pendiente |
+| App: 13 pantallas, tema claro/oscuro, navegación (datos JSON locales) | ✅ Terminada |
+| Base de datos MySQL (`database/01` a `04`) | ✅ Terminada |
+| API: `/salud`, catálogo (`/servicios`, `/lugares`, `/rutas`) | ✅ Terminada |
+| API: usuarios (`/auth/login`, `/auth/registro`, `/usuarios/[id]`) | ✅ Terminada |
+| API: viajes (crear, listar, aceptar, cancelar, finalizar) | ⏳ Pendiente |
+| Conectar la app con la API | 🔄 En curso |
 
-## Tecnologías
+## Tecnologías y versiones
 
-| Parte | Tecnología | Motivo |
+| Parte | Tecnología | Versión |
 | --- | --- | --- |
-| App móvil | Flutter (Dart) | Un solo código para todas las pantallas; el equipo ya lo usa |
-| API REST | Dart Frog | Usa Dart, el mismo lenguaje de Flutter; es gratuita |
-| Base de datos | MySQL + MySQL Workbench | Base de datos relacional gratuita; Workbench permite diseñarla y consultarla de forma visual |
-| Diseño | Figma | Guía de estilo, pantallas y prototipo navegable |
-| Control de versiones | Git y GitHub | Trabajo en ramas y pull requests revisados |
+| App móvil | Flutter / Dart | Flutter 3.47.2 · Dart 3.13.2 |
+| Peticiones HTTP | paquete `http` | ^1.6.0 |
+| API REST | Dart Frog (CLI) | dart_frog ^1.1.0 · CLI 1.2.15 |
+| Conexión a MySQL | `mysql_dart` · `dotenv` | ^4.0.1 · ^4.2.0 |
+| Base de datos | MySQL | 8.4.10 |
+| Emulador | Android SDK · Pixel 4 XL (Android 34) | SDK 36.0.0 |
+| Prototipo | Lovable | — |
+| Control de versiones | Git y GitHub | Git 2.55.0 |
 
-## Estructura de carpetas
+Versiones del equipo de desarrollo (Fedora 44).
+
+## Estructura del repositorio
 
 ```
-lib/
-├── main.dart
-├── features/
-│   ├── autenticacion/   # login (models, screens, utils, widgets)
-│   ├── servicios/       # catálogo y detalle de servicios
-│   └── viajes/          # recorrido, cotización y confirmación
-└── shared/
-    └── widgets/         # widgets reutilizables
-assets/data/             # datos JSON locales (se reemplazarán por la API)
-docs/                    # documentación y evidencias
+servi_taxi_tlax/
+├── lib/                         App Flutter
+│   ├── main.dart
+│   ├── core/                    constantes, tema, navegación, servicios y utilidades
+│   ├── features/
+│   │   ├── login/               Splash, Login y Registro
+│   │   ├── servicios/           Inicio y Detalle del servicio
+│   │   ├── viajes/              Recorrido, Cotización, Confirmación y Mis viajes
+│   │   ├── conductor/           Solicitudes, Detalle de la solicitud y Viajes aceptados
+│   │   └── perfil/              Perfil y apariencia (tema)
+│   └── shared/widgets/          widgets reutilizables (ServiAppBar, TarjetaViaje…)
+├── assets/                      datos JSON de ejemplo y fuente Poppins
+├── api/                         API REST con Dart Frog
+│   ├── routes/                  un archivo por endpoint
+│   └── lib/                     conexión a MySQL, consultas y DTO
+├── database/                    scripts SQL (ejecutar en orden: 01 → 04)
+├── test/                        pruebas de la app
+└── docs/                        capturas y documentación
 ```
 
-## Cómo ejecutar la app
+Cada carpeta de `features/` se divide en `models/` (forma de los datos), `services/` (van por los datos), `repositories/` (lo que usan las pantallas), `screens/` y `widgets/`.
 
-Requisitos: Flutter SDK, Android SDK y un emulador (Pixel 4 XL) o un teléfono Android.
+## Cómo ejecutar el proyecto
+
+Requisitos: Flutter SDK, Android SDK con un emulador (Pixel 4 XL), MySQL 8 y Dart Frog CLI (`dart pub global activate dart_frog_cli`).
+
+### 1. Base de datos
+
+Crear la base y el usuario de la API (como `root`):
+
+```sql
+CREATE DATABASE servitlax CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+CREATE USER 'servitlax_api'@'localhost' IDENTIFIED BY 'tu_contraseña';
+GRANT ALL PRIVILEGES ON servitlax.* TO 'servitlax_api'@'localhost';
+```
+
+Crear las tablas y los datos de ejemplo, **en este orden**:
 
 ```bash
-git clone https://github.com/nallely-lopez/Servi_Taxi_Tlax.git
-cd Servi_Taxi_Tlax
+mysql -u servitlax_api -p servitlax < database/01_usuarios.sql
+mysql -u servitlax_api -p servitlax < database/02_servicios_viajes.sql
+mysql -u servitlax_api -p servitlax < database/03_datos_usuarios.sql
+mysql -u servitlax_api -p servitlax < database/04_datos_servicios_viajes.sql
+```
+
+### 2. API
+
+```bash
+cd api
+cp .env.example .env      # escribir la contraseña de servitlax_api en DB_PASSWORD
+dart pub get
+dart_frog dev
+```
+
+Comprobar: `curl http://localhost:8080/salud` → `{"ok":true,"bd":"conectada","usuarios":5}`.
+
+> `api/.env` contiene la contraseña y **no se sube** a GitHub (está en `.gitignore`).
+
+### 3. App
+
+Con la API corriendo y el emulador abierto, en otra terminal desde la raíz del proyecto:
+
+```bash
 flutter pub get
 flutter run
 ```
 
-Usuarios de prueba (datos locales): `nallely` / `demo123` y `abelardo` / `demo456`.
+Desde el emulador, la API se encuentra en `http://10.0.2.2:8080` (así ve el emulador al `localhost` de la computadora).
 
-> Las instrucciones para ejecutar la API y la base de datos se agregarán cuando estén listas.
+Usuarios de prueba: `nallely` / `demo123` (pasajero) y `abelardo` / `demo456` (conductor).
 
-## Forma de trabajo
+## Endpoints de la API
 
-- Cada funcionalidad se desarrolla en su propia rama: `feature/…`, `fix/…` o `docs/…`.
-- Commits con prefijo: `feat:`, `fix:`, `docs:`, `style:`.
-- La rama `main` está protegida: los cambios entran solo por pull request aprobado por el otro integrante.
+| Método | Ruta | Descripción |
+| --- | --- | --- |
+| GET | `/salud` | Comprueba la conexión con MySQL |
+| GET | `/servicios` | Catálogo con características |
+| GET | `/servicios/[id]` | Un servicio (404 si no existe) |
+| GET | `/lugares` | Lugares de origen y destino |
+| GET | `/rutas` | Distancia y minutos entre lugares |
+| POST | `/auth/login` | Inicia sesión (401 si no coincide) |
+| POST | `/auth/registro` | Crea una cuenta de pasajero o conductor |
+| GET | `/usuarios/[id]` | Datos públicos de un usuario |
+
+Todas las respuestas son JSON con llaves en camelCase. Los errores tienen la forma `{"error": "mensaje"}`. Las contraseñas se guardan como hash SHA-256 y nunca se devuelven.
+
+## Forma de trabajo (Git Flow)
+
+```
+feature/…  ──▶  develop  ──▶  release  ──▶  main
+```
+
+- **main:** solo versiones entregadas, cada una con etiqueta (`v1.0-unidad3`, `v2.0-servitlax`).
+- **release:** preparación y pruebas de una entrega.
+- **develop:** integración diaria.
+- **feature/, fix/, docs/:** una rama por funcionalidad; sale de develop y se borra al unirse.
+- Todo entra por **pull request aprobado por el otro integrante**. Las tres ramas principales están protegidas.
+- Commits con prefijo: `feat:`, `fix:`, `docs:`, `style:`, `test:`, `chore:`.
 
 ## Equipo
 
 | Integrante | Responsabilidad principal |
 | --- | --- |
-| Lizeth Nallely López García | Usuarios y conductor: Splash, Login, Registro, Perfil, Solicitudes y Detalle de solicitud; guía de estilo; base de la API |
-| Abelardo Ortiz Ortiz | Servicios y viajes: Catálogo, Detalle, Recorrido, Cotización, Confirmación, Mis viajes y Viajes aceptados; diagrama de la base de datos; estructura base de la app |
+| Lizeth Nallely López García | Splash, Login, Registro, Perfil, Solicitudes y Detalle de la solicitud; estructura y navegación de la app; tabla y datos de usuarios; base de la API, conexión a MySQL y endpoints de usuarios |
+| Abelardo Ortiz Ortiz | Inicio, Detalle del servicio, Recorrido, Cotización, Confirmación, Mis viajes y Viajes aceptados; tema y widgets de viajes; tablas y datos de servicios y viajes; endpoints del catálogo y de viajes |
