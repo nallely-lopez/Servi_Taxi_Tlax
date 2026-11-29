@@ -49,9 +49,6 @@ class DetalleSolicitudScreen extends StatelessWidget {
             body: Center(child: Text('Esta solicitud ya no existe.')),
           );
         }
-        final pasajero = SesionRepository.instancia.buscarPorId(
-          viaje.pasajeroId,
-        );
         final pendiente = viaje.estado == EstadoViaje.pendiente;
 
         return Scaffold(
@@ -65,56 +62,65 @@ class DetalleSolicitudScreen extends StatelessWidget {
             children: [
               MapaRecorrido(origen: viaje.origen, destino: viaje.destino),
               const SizedBox(height: 16),
-              // Pasajero
-              Tarjeta(
-                child: Row(
-                  children: [
-                    AvatarIniciales(
-                      iniciales: pasajero?.iniciales ?? '?',
-                      tamano: 54,
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            viaje.pasajeroNombre,
-                            style: tema.textTheme.labelLarge,
-                          ),
-                          Row(
+              // Pasajero: sus datos (iniciales, calificación, @usuario) se piden
+              // a la API con GET /usuarios/[id]. Mientras llegan se muestra '?'.
+              FutureBuilder<Usuario?>(
+                future: SesionRepository.instancia.obtenerPorId(
+                  viaje.pasajeroId,
+                ),
+                builder: (context, consulta) {
+                  final pasajero = consulta.data;
+                  return Tarjeta(
+                    child: Row(
+                      children: [
+                        AvatarIniciales(
+                          iniciales: pasajero?.iniciales ?? '?',
+                          tamano: 54,
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Icon(
-                                Icons.star_rounded,
-                                size: 16,
-                                color: AppColors.ambar,
-                              ),
-                              const SizedBox(width: 3),
                               Text(
-                                '${(pasajero?.calificacion ?? 5.0).toStringAsFixed(1)} · @${pasajero?.usuario ?? 'pasajero'}',
-                                style: tema.textTheme.bodySmall?.copyWith(
-                                  fontSize: 13,
-                                ),
+                                viaje.pasajeroNombre,
+                                style: tema.textTheme.labelLarge,
+                              ),
+                              Row(
+                                children: [
+                                  const Icon(
+                                    Icons.star_rounded,
+                                    size: 16,
+                                    color: AppColors.ambar,
+                                  ),
+                                  const SizedBox(width: 3),
+                                  Text(
+                                    '${(pasajero?.calificacion ?? 5.0).toStringAsFixed(1)} · @${pasajero?.usuario ?? 'pasajero'}',
+                                    style: tema.textTheme.bodySmall?.copyWith(
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ],
                           ),
-                        ],
-                      ),
-                    ),
-                    IconButton.filledTonal(
-                      tooltip: 'Llamar al pasajero',
-                      onPressed: () => ScaffoldMessenger.of(context)
-                          .showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                'Llamando a ${viaje.pasajeroNombre}...',
+                        ),
+                        IconButton.filledTonal(
+                          tooltip: 'Llamar al pasajero',
+                          onPressed: () => ScaffoldMessenger.of(context)
+                              .showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    'Llamando a ${viaje.pasajeroNombre}...',
+                                  ),
+                                ),
                               ),
-                            ),
-                          ),
-                      icon: const Icon(Icons.phone_outlined),
+                          icon: const Icon(Icons.phone_outlined),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
+                  );
+                },
               ),
               const SizedBox(height: 14),
               Tarjeta(

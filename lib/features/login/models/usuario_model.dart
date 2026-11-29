@@ -1,13 +1,13 @@
 import '../../../core/core.dart';
 
 /// Una persona que usa la app: pasajero o conductor.
+/// Viene de la API (UsuarioDto), que nunca envía la contraseña.
 class Usuario {
   final int id;
   final String nombreCompleto;
   final String nombreCorto; // Para el saludo: "¡Hola, Nallely!"
   final String usuario; // Sin @: "nallely"
   final String correo;
-  final String claveAcceso; // Solo en la versión local. La API usará hash.
   final Rol rol;
   final double calificacion; // Promedio de estrellas (4.9). Fijo mientras no haya pantalla para calificar.
 
@@ -17,7 +17,6 @@ class Usuario {
     required this.nombreCorto,
     required this.usuario,
     required this.correo,
-    required this.claveAcceso,
     required this.rol,
     this.calificacion = 5.0,
   });
@@ -38,7 +37,6 @@ class Usuario {
       nombreCorto: json['nombreCorto'] as String,
       usuario: json['usuario'] as String,
       correo: json['correo'] as String,
-      claveAcceso: json['claveAcceso'] as String,
       // byName busca el valor del enum por su texto: 'conductor' → Rol.conductor
       rol: Rol.values.byName(json['rol'] as String),
       // ?? 5.0: si el JSON no trae calificación, se usa 5.0.
