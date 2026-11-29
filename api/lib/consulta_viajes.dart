@@ -73,7 +73,8 @@ Map<String, Object?> _viajeAJson(Map<String, dynamic> datos) {
     'minutos': aEntero(datos['minutos']),
     'total': aDecimal(datos['total']),
     'estado': datos['estado'],
-    // MySQL devuelve "2026-11-22 09:20:00"; la app espera "2026-11-22T09:20:00".
+    // MySQL devuelve "2026-11-22 09:20:00";
+    // la app espera "2026-11-22T09:20:00".
     'fecha': (datos['fecha_hora'] as String? ?? '').replaceFirst(' ', 'T'),
   };
 }

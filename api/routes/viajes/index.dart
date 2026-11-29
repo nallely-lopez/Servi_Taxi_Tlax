@@ -123,7 +123,7 @@ Future<Response> _crear(RequestContext context, MySQLConnectionPool bd) async {
   final insercion = await bd.execute(
     'INSERT INTO viajes (folio, pasajero_id, servicio_id, origen_id, '
     'destino_id, km, minutos, total, estado, fecha_hora) VALUES '
-    "(:folio, :pasajero, :servicio, :origen, :destino, :km, :minutos, "
+    '(:folio, :pasajero, :servicio, :origen, :destino, :km, :minutos, '
     ":total, 'pendiente', NOW())",
     {
       'folio': 'TMP-${DateTime.now().microsecondsSinceEpoch}',
