@@ -8,6 +8,8 @@ import '../widgets/logo_servitlax_widget.dart';
 /// Pantalla de bienvenida: muestra el logo y una barra de carga mientras
 /// se cargan los datos (servicios, lugares y viajes). Luego va al Login.
 /// Los usuarios ya no se cargan aquí: el Login los consulta a la API.
+/// Si la API no responde, muestra el error y un botón "Reintentar"
+/// en lugar de quedarse cargando para siempre.
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -23,6 +25,9 @@ class _SplashScreenState extends State<SplashScreen>
     duration: const Duration(milliseconds: 1600),
   );
 
+  /// Mensaje de error si la carga falló (null = todo bien o cargando).
+  String? _error;
+
   @override
   void initState() {
     super.initState();
@@ -30,17 +35,31 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   Future<void> _iniciar() async {
-    // Las dos cosas pasan al mismo tiempo: la animación y la carga de datos.
-    // Future.wait espera a que terminen ambas.
-    await Future.wait(<Future<void>>[
-      _barra.forward(),
-      ServiciosRepository.instancia.obtenerServicios(),
-      LugaresRepository.instancia.cargar(),
-      ViajesRepository.instancia.cargar(),
-    ]);
+    try {
+      // Las dos cosas pasan al mismo tiempo: la animación y la carga de datos.
+      // Future.wait espera a que terminen ambas.
+      await Future.wait(<Future<void>>[
+        _barra.forward(),
+        ServiciosRepository.instancia.obtenerServicios(),
+        LugaresRepository.instancia.cargar(),
+        ViajesRepository.instancia.cargar(),
+      ]);
+    } on ApiException catch (e) {
+      // La API está apagada o respondió un error: se muestra en pantalla.
+      if (!mounted) return;
+      setState(() => _error = e.mensaje);
+      return;
+    }
     // mounted = la pantalla sigue abierta. Siempre revisarlo después de un await.
     if (!mounted) return;
     Navigator.pushReplacementNamed(context, Rutas.login);
+  }
+
+  /// Borra el error, reinicia la barra y vuelve a intentar la carga.
+  void _reintentar() {
+    setState(() => _error = null);
+    _barra.reset();
+    _iniciar();
   }
 
   @override
@@ -79,31 +98,53 @@ class _SplashScreenState extends State<SplashScreen>
             left: 64,
             right: 64,
             bottom: 90,
-            child: Column(
-              children: [
-                // AnimatedBuilder redibuja la barra en cada cuadro de la animación.
-                AnimatedBuilder(
-                  animation: _barra,
-                  builder: (context, _) => ClipRRect(
-                    borderRadius: BorderRadius.circular(4),
-                    child: LinearProgressIndicator(
-                      value: _barra.value,
-                      minHeight: 6,
-                      color: AppColors.lima,
-                      backgroundColor: Colors.white.withValues(alpha: 0.15),
-                    ),
+            // Si hubo error: mensaje y botón Reintentar. Si no: la barra.
+            child: _error != null
+                ? Column(
+                    children: [
+                      Text(
+                        _error!,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: Colors.white, fontSize: 14),
+                      ),
+                      const SizedBox(height: 16),
+                      FilledButton.icon(
+                        onPressed: _reintentar,
+                        icon: const Icon(Icons.refresh_rounded),
+                        label: const Text('Reintentar'),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppColors.lima,
+                          foregroundColor: AppColors.texto,
+                          shape: const StadiumBorder(),
+                        ),
+                      ),
+                    ],
+                  )
+                : Column(
+                    children: [
+                      // AnimatedBuilder redibuja la barra en cada cuadro de la animación.
+                      AnimatedBuilder(
+                        animation: _barra,
+                        builder: (context, _) => ClipRRect(
+                          borderRadius: BorderRadius.circular(4),
+                          child: LinearProgressIndicator(
+                            value: _barra.value,
+                            minHeight: 6,
+                            color: AppColors.lima,
+                            backgroundColor: Colors.white.withValues(alpha: 0.15),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        'Cargando...',
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.7),
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  'Cargando...',
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.7),
-                    fontSize: 13,
-                  ),
-                ),
-              ],
-            ),
           ),
         ],
       ),
