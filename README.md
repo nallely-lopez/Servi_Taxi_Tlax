@@ -40,12 +40,12 @@ Capturas del prototipo. Todas las pantallas están en [`docs/diseno/`](docs/dise
 
 | Parte | Estado |
 | --- | --- |
-| App: 13 pantallas, tema claro/oscuro, navegación (datos JSON locales) | ✅ Terminada |
+| App: 13 pantallas, tema claro/oscuro y navegación | ✅ Terminada |
 | Base de datos MySQL (`database/01` a `04`) | ✅ Terminada |
 | API: `/salud`, catálogo (`/servicios`, `/lugares`, `/rutas`) | ✅ Terminada |
 | API: usuarios (`/auth/login`, `/auth/registro`, `/usuarios/[id]`) | ✅ Terminada |
-| API: viajes (crear, listar, aceptar, cancelar, finalizar) | ⏳ Pendiente |
-| Conectar la app con la API | 🔄 En curso |
+| API: viajes (crear, listar, aceptar, cancelar, finalizar) | ✅ Terminada |
+| App conectada a la API (login, registro, catálogo, viajes) | ✅ Terminada |
 
 ## Tecnologías y versiones
 
@@ -132,7 +132,7 @@ flutter pub get
 flutter run
 ```
 
-Desde el emulador, la API se encuentra en `http://10.0.2.2:8080` (así ve el emulador al `localhost` de la computadora).
+Desde el emulador, la API se encuentra en `http://10.0.2.2:8080` (así ve el emulador al `localhost` de la computadora). Para ejecutar en el emulador: `flutter run -d emulator-5554`. Si la API no está corriendo, el Splash muestra el error y un botón **Reintentar**.
 
 Usuarios de prueba: `nallely` / `demo123` (pasajero) y `abelardo` / `demo456` (conductor).
 
@@ -148,8 +148,13 @@ Usuarios de prueba: `nallely` / `demo123` (pasajero) y `abelardo` / `demo456` (c
 | POST | `/auth/login` | Inicia sesión (401 si no coincide) |
 | POST | `/auth/registro` | Crea una cuenta de pasajero o conductor |
 | GET | `/usuarios/[id]` | Datos públicos de un usuario |
+| GET | `/viajes` | Lista viajes (filtros `?pasajeroId=`, `?conductorId=`, `?estado=`) |
+| POST | `/viajes` | Crea un viaje pendiente; el total lo calcula la API |
+| PATCH | `/viajes/[id]/aceptar` | Pendiente → aceptado (guarda el conductor) |
+| PATCH | `/viajes/[id]/cancelar` | Aceptado → pendiente (quita el conductor) |
+| PATCH | `/viajes/[id]/finalizar` | Aceptado → completado |
 
-Todas las respuestas son JSON con llaves en camelCase. Los errores tienen la forma `{"error": "mensaje"}`. Las contraseñas se guardan como hash SHA-256 y nunca se devuelven.
+Todas las respuestas son JSON con llaves en camelCase. Los errores tienen la forma `{"error": "mensaje"}`; un cambio de estado no permitido responde **409**. Las contraseñas se guardan como hash SHA-256 y nunca se devuelven.
 
 ## Forma de trabajo (Git Flow)
 
