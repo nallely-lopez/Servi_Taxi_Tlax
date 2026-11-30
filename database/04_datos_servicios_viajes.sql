@@ -6,9 +6,9 @@ DELETE FROM lugares;
 DELETE FROM servicios;
 
 INSERT INTO servicios (id, nombre, descripcion, imagen, capacidad, tarifa_base, precio_km) VALUES
-(1, 'Mototaxi', 'Transporte tradicional, económico y rápido para trayectos locales de corta distancia.', 'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=500&q=80', 3, 10.00, 5.00),
-(2, 'Moto Rápido', 'Servicio individual ágil para desplazarse evitando el tráfico local.', 'https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?w=500&q=80', 1, 12.00, 6.50),
-(3, 'Taxi Rápido', 'Vehículo cómodo con cajuela para traslados con mayor equipaje o familias.', 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=500&q=80', 4, 20.00, 9.00);
+(1, 'Mototaxi', 'Transporte tradicional, económico y rápido para trayectos locales de corta distancia.', 'assets/images/moto_taxi.jpeg', 3, 10.00, 5.00),
+(2, 'Moto Rápido', 'Servicio individual ágil para desplazarse evitando el tráfico local.', 'assets/images/moto_rapido.jpeg', 1, 12.00, 6.50),
+(3, 'Taxi Rápido', 'Vehículo cómodo con cajuela para traslados con mayor equipaje o familias.', 'assets/images/taxi_rapido.jpeg', 4, 20.00, 9.00);
 
 INSERT INTO caracteristicas (servicio_id, texto) VALUES
 (1, 'Económico'),

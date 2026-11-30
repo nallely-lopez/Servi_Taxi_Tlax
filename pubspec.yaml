@@ -24,6 +24,7 @@ flutter:
   # Archivos JSON con los datos de ejemplo (hasta que exista la API).
   assets:
     - assets/data/
+    - assets/images/
 
   # Fuente Poppins incluida en la app (funciona sin internet).
   # Los 4 archivos .ttf deben existir en assets/fonts/ o la app no compila.
