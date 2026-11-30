@@ -1,32 +1,38 @@
 import 'package:flutter/material.dart';
 
+/// Lo que se muestra mientras un FutureBuilder espera datos o si falla.
+/// Uso típico:
+///   if (snapshot.connectionState != ConnectionState.done) return const EstadoCargaDatos();
+///   if (snapshot.hasError) return EstadoCargaDatos(error: '${snapshot.error}');
 class EstadoCargaDatos extends StatelessWidget {
-  final String? mensajeError;
+  final String? error; // null = cargando; texto = falló
 
-  const EstadoCargaDatos({super.key, this.mensajeError});
+  const EstadoCargaDatos({super.key, this.error});
 
   @override
   Widget build(BuildContext context) {
-    if (mensajeError != null) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(Icons.error_outline, color: Colors.red, size: 48),
-              const SizedBox(height: 12),
-              Text(
-                mensajeError!,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.red, fontSize: 14),
+    final colores = Theme.of(context).colorScheme;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: error == null
+            ? CircularProgressIndicator(color: colores.primary)
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.error_outline_rounded,
+                    color: colores.error,
+                    size: 40,
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    'No se pudieron cargar los datos.\n$error',
+                    textAlign: TextAlign.center,
+                  ),
+                ],
               ),
-            ],
-          ),
-        ),
-      );
-    }
-
-    return const Center(child: CircularProgressIndicator());
+      ),
+    );
   }
 }
